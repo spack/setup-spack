@@ -28,13 +28,10 @@ jobs:
         - os: ubuntu-22.04
           spack_ref: develop
           packages_ref: develop
+        # Oldest supported Spack release branch.
         - os: ubuntu-22.04
-          spack_ref: releases/v1.2
-          packages_ref: v2026.10.1
-        # Oldest supported Spack release.
-        - os: ubuntu-22.04
-          spack_ref: releases/v1.0
-          packages_ref: v2025.11.0
+          spack_ref: releases/v1.3
+          packages_ref: releases/v2026.12
         - os: ubuntu-24.04
           spack_ref: develop
           packages_ref: develop

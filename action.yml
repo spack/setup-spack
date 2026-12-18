@@ -1,16 +1,16 @@
 name: "Setup Spack"
 author: "haampie"
-description: "Set up Spack v1.x with separate core and packages repositories, configurable build cache, and shell integration"
+description: "Set up Spack v1.3 or later with separate core and packages repositories, configurable build cache, and shell integration"
 branding:
   icon: "package"
   color: "blue"
 inputs:
   spack_ref:
-    description: "Version of Spack (git ref: develop, releases/v1.1, ...)"
+    description: "Version of Spack (git ref: develop, releases/v1.3, ...)"
     required: false
     default: develop
   packages_ref:
-    description: "Version of Spack packages (git ref: develop, releases/v1.1, ...)"
+    description: "Version of Spack packages (git ref: develop, releases/v2026.12, ...)"
     required: false
     default: develop
   buildcache:
@@ -75,9 +75,7 @@ runs:
           exit 1
         fi
         config_path="$(realpath "$CONFIG_PATH")"
-        # SPACK_CONFIG_HOME for Spack >= 1.3, SPACK_USER_CONFIG_PATH for older versions.
         echo "SPACK_CONFIG_HOME=$config_path" >> "$GITHUB_ENV"
-        echo "SPACK_USER_CONFIG_PATH=$config_path" >> "$GITHUB_ENV"
       else
         echo "SPACK_DISABLE_LOCAL_CONFIG=1" >> "$GITHUB_ENV"
       fi
