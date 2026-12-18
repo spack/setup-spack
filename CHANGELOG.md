@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.0.0
+
+- **BREAKING**: Requires Spack 1.3 or later. The default build cache is built with Spack 1.3+,
+  whose index Spack 1.2 and earlier cannot read. Use v3 for Spack 1.0 to 1.2.
+- `config_path` sets only `SPACK_CONFIG_HOME`, no longer `SPACK_USER_CONFIG_PATH`
+
 ## v3.1.0
 
 - Added `config_path` input to use a directory of Spack configuration files as the user scope

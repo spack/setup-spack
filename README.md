@@ -3,6 +3,8 @@
 Set up the [Spack package manager](https://github.com/spack/spack) with a default build cache to
 speed up your actions.
 
+`setup-spack@v4` requires Spack 1.3 or later. For Spack 1.0 to 1.2, use `setup-spack@v3`.
+
 ## Options
 
 | Name                  | Description                                      | Default                 |
@@ -21,13 +23,13 @@ speed up your actions.
 
 The action sets up Spack the tool (`spack/spack`) and the package repository (`spack/spack-packages`). 
 
-Notice that `spack_ref` and `packages_ref` are independently versioned. The Spack tool follows a release cycle (e.g., `releases/v1.2`), while the packages repository has its own versioning (e.g., `v2026.10.1`).
+Notice that `spack_ref` and `packages_ref` are independently versioned. The Spack tool follows a release cycle (e.g., `releases/v1.3`), while the packages repository has its own versioning (e.g., `releases/v2026.12`).
 
 Spack's `bin` directory is added to `PATH` and `SPACK_ROOT` is set for all subsequent steps.
 User and system configuration (`~/.spack`, `/etc/spack`) are ignored unless `config_path` is
 set; the action writes its own configuration to the site scope inside the Spack checkout.
 
-Starting with Spack 1.3 (currently `develop`), installations, environments and caches default to
+Since Spack 1.3, installations, environments and caches default to
 XDG locations in the home directory (e.g. `~/.local/share/spack/installs`) instead of `opt/spack`
 and `var/spack` inside the Spack checkout. Keep this in mind when caching installations with
 `actions/cache`, or set `config:install_tree:root` explicitly.
@@ -40,7 +42,7 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
     - name: Set up Spack
-      uses: spack/setup-spack@v3
+      uses: spack/setup-spack@v4
       with:
         buildcache: true
     - run: spack install python
@@ -57,10 +59,10 @@ To use specific versions of Spack and/or packages:
 
 ```yaml
     - name: Set up Spack
-      uses: spack/setup-spack@v3
+      uses: spack/setup-spack@v4
       with:
-        spack_ref: releases/v1.2
-        packages_ref: v2026.10.1
+        spack_ref: releases/v1.3
+        packages_ref: releases/v2026.12
         buildcache: true
     - run: spack install python
 ```
@@ -71,7 +73,7 @@ To test changes in your own Spack or packages fork:
 
 ```yaml
     - name: Set up Spack
-      uses: spack/setup-spack@v3
+      uses: spack/setup-spack@v4
       with:
         spack_repository: myorg/spack
         spack_ref: my-feature-branch
@@ -106,7 +108,7 @@ your repository, point `config_path` at the directory that contains them:
       uses: actions/checkout@v7
 
     - name: Set up Spack
-      uses: spack/setup-spack@v3
+      uses: spack/setup-spack@v4
       with:
         config_path: .spack
 
@@ -163,7 +165,7 @@ jobs:
       uses: actions/checkout@v7
 
     - name: Set up Spack
-      uses: spack/setup-spack@v3
+      uses: spack/setup-spack@v4
 
     - name: Install
       run: spack -e . install
@@ -203,7 +205,7 @@ jobs:
       uses: actions/checkout@v7
 
     - name: Set up Spack
-      uses: spack/setup-spack@v3
+      uses: spack/setup-spack@v4
 
     - name: Concretize
       run: spack -e . concretize
