@@ -70,7 +70,7 @@ jobs:
     # Only check that the build cache is reachable: whether its binaries can be reused depends
     # on how fresh it is relative to the packages (e.g. deprecated versions are not reused).
     - name: Check build cache is reachable
-      run: spack buildcache list --allarch python | grep python@
+      run: spack --color=never buildcache list --allarch python | grep python@
 
     - name: Check spack-bash shell
       shell: spack-bash {0} # zizmor: ignore[misfeature] testing this action's custom shell
