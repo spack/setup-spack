@@ -27,6 +27,11 @@ Spack's `bin` directory is added to `PATH` and `SPACK_ROOT` is set for all subse
 User and system configuration (`~/.spack`, `/etc/spack`) are ignored unless `config_path` is
 set; the action writes its own configuration to the site scope inside the Spack checkout.
 
+Starting with Spack 1.3 (currently `develop`), installations, environments and caches default to
+XDG locations in the home directory (e.g. `~/.local/share/spack/installs`) instead of `opt/spack`
+and `var/spack` inside the Spack checkout. Keep this in mind when caching installations with
+`actions/cache`, or set `config:install_tree:root` explicitly.
+
 ## Example: basic setup
 
 ```yaml

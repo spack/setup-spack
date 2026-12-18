@@ -74,7 +74,10 @@ runs:
           echo "::error::config_path '$CONFIG_PATH' is not a directory"
           exit 1
         fi
-        echo "SPACK_USER_CONFIG_PATH=$(realpath "$CONFIG_PATH")" >> "$GITHUB_ENV"
+        config_path="$(realpath "$CONFIG_PATH")"
+        # SPACK_CONFIG_HOME for Spack >= 1.3, SPACK_USER_CONFIG_PATH for older versions.
+        echo "SPACK_CONFIG_HOME=$config_path" >> "$GITHUB_ENV"
+        echo "SPACK_USER_CONFIG_PATH=$config_path" >> "$GITHUB_ENV"
       else
         echo "SPACK_DISABLE_LOCAL_CONFIG=1" >> "$GITHUB_ENV"
       fi
