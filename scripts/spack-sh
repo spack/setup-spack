@@ -1,0 +1,8 @@
+#!/bin/sh -e
+# Shell for GitHub Actions steps (`shell: spack-sh {0}`) that runs the step's
+# script with Spack's shell integration loaded. SPACK_ROOT is derived from this
+# file's location ($SPACK_ROOT/bin), so it works from any working directory.
+SPACK_ROOT="$(cd -- "$(dirname -- "$0")/.." && pwd)"
+export SPACK_ROOT
+. "$SPACK_ROOT/share/spack/setup-env.sh"
+. "$1"

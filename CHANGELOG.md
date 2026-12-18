@@ -1,5 +1,15 @@
 # Changelog
 
+## v3.1.0 (unreleased)
+
+- Added `config_path` input to use a directory of Spack configuration files as the user scope
+- `SPACK_ROOT` is now set for all steps, and in the `spack-bash` shell (#25)
+- `spack-bash` and `spack-sh` now work in steps with a different `working-directory`
+- The action's own configuration is written to the site scope explicitly
+- Inputs are passed to shell scripts through environment variables instead of template expansion
+- Checkouts of Spack and the packages repository no longer persist the GitHub token
+- Bumped `actions/checkout` to v7.0.1
+
 ## v3.0.0
 
 - **BREAKING**: Renamed `ref` input to `spack_ref` for clarity

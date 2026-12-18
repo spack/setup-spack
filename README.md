@@ -11,16 +11,21 @@ speed up your actions.
 | `packages_ref`        | Version of Spack packages                        | `"develop"`             |
 | `buildcache`          | Enable the GitHub Action build cache             | `true`                  |
 | `color`               | Force color output                               | `true`                  |
-| `spack_path`          | Path to install Spack to                         | `"./spack"`             |
-| `packages_path`       | Path to install Spack packages repository        | `"./spack-packages"`    |
+| `spack_path`          | Path to install Spack to                         | `"spack"`               |
+| `packages_path`       | Path to install Spack packages repository        | `"spack-packages"`      |
 | `spack_repository`    | GitHub repository for Spack                      | `"spack/spack"`         |
 | `packages_repository` | GitHub repository for Spack packages             | `"spack/spack-packages"`|
+| `config_path`         | Directory with your own Spack configuration      | `""` (none)             |
 
 ## How It Works
 
 The action sets up Spack the tool (`spack/spack`) and the package repository (`spack/spack-packages`). 
 
-Notice that `spack_ref` and `packages_ref` are independently versioned. The Spack tool follows a release cycle (e.g., `releases/v1.0`), while the packages repository has its own versioning (e.g., `v2025.11.0`).
+Notice that `spack_ref` and `packages_ref` are independently versioned. The Spack tool follows a release cycle (e.g., `releases/v1.2`), while the packages repository has its own versioning (e.g., `v2026.10.1`).
+
+Spack's `bin` directory is added to `PATH` and `SPACK_ROOT` is set for all subsequent steps.
+User and system configuration (`~/.spack`, `/etc/spack`) are ignored unless `config_path` is
+set; the action writes its own configuration to the site scope inside the Spack checkout.
 
 ## Example: basic setup
 
@@ -38,6 +43,8 @@ jobs:
 
 When `buildcache: true` is set, binaries from https://github.com/spack/github-actions-buildcache
 are used. For available software, [see here](https://github.com/spack/github-actions-buildcache/blob/main/spack.yaml).
+These binaries are built on `ubuntu-22.04` for `x86_64_v3`, so other runners will build from
+source.
 
 ## Example: specific versions
 
@@ -47,8 +54,8 @@ To use specific versions of Spack and/or packages:
     - name: Set up Spack
       uses: spack/setup-spack@v3
       with:
-        spack_ref: releases/v1.0
-        packages_ref: v2025.11.0
+        spack_ref: releases/v1.2
+        packages_ref: v2026.10.1
         buildcache: true
     - run: spack install python
 ```
@@ -83,6 +90,27 @@ use either `shell: spack-bash {0}` or `shell: spack-sh {0}` in your action:
 ```
 
 These "shells" are small wrappers that run `. setup-env.sh` before executing your script.
+
+## Example: your own configuration
+
+To use Spack configuration files (`config.yaml`, `packages.yaml`, `mirrors.yaml`, ...) from
+your repository, point `config_path` at the directory that contains them:
+
+```yaml
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Set up Spack
+      uses: spack/setup-spack@v3
+      with:
+        config_path: .spack
+
+    - run: spack install python
+```
+
+The directory is used as Spack's user configuration scope, so its settings take precedence over
+the ones made by this action. Note that this also enables the system scope (`/etc/spack`), which
+does not exist on GitHub-hosted runners.
 
 ## Example: caching your own binaries for public repositories
 
@@ -127,7 +155,7 @@ jobs:
       packages: write
     steps:
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Set up Spack
       uses: spack/setup-spack@v3
@@ -162,7 +190,13 @@ env:
 
 jobs:
   example-private:
+    runs-on: ubuntu-22.04
+    permissions:
+      packages: write
     steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
     - name: Set up Spack
       uses: spack/setup-spack@v3
 
