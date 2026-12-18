@@ -25,28 +25,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-        # The build cache is built on ubuntu-22.04 for x86_64_v3.
         - os: ubuntu-22.04
           spack_ref: develop
           packages_ref: develop
-          buildcache: true
         - os: ubuntu-22.04
           spack_ref: releases/v1.2
           packages_ref: v2026.10.1
-          buildcache: true
         # Oldest supported Spack release.
         - os: ubuntu-22.04
           spack_ref: releases/v1.0
           packages_ref: v2025.11.0
-          buildcache: true
         - os: ubuntu-24.04
           spack_ref: develop
           packages_ref: develop
-          buildcache: false
         - os: macos-15
           spack_ref: develop
           packages_ref: develop
-          buildcache: false
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -58,7 +52,7 @@ jobs:
       with:
         spack_ref: ${{ matrix.spack_ref }}
         packages_ref: ${{ matrix.packages_ref }}
-        buildcache: ${{ matrix.buildcache }}
+        buildcache: true
         color: true
 
     - name: Version check
@@ -73,14 +67,10 @@ jobs:
     - name: Check that local configuration is disabled
       run: test "$SPACK_DISABLE_LOCAL_CONFIG" = 1
 
-    - name: Check build cache install in active env with spack-bash shell
-      if: matrix.buildcache
-      shell: spack-bash {0} # zizmor: ignore[misfeature] testing this action's custom shell
-      run: |
-        spack env activate
-        spack install --add --cache-only --reuse python
-        which python3
-        python3 -c 'print("hello world")'
+    # Only check that the build cache is reachable: whether its binaries can be reused depends
+    # on how fresh it is relative to the packages (e.g. deprecated versions are not reused).
+    - name: Check build cache is reachable
+      run: spack --color=never buildcache list --allarch python | grep python@
 
     - name: Check spack-bash shell
       shell: spack-bash {0} # zizmor: ignore[misfeature] testing this action's custom shell
@@ -128,6 +118,7 @@ jobs:
     - name: Check configuration
       run: |
         test -z "$SPACK_DISABLE_LOCAL_CONFIG"
+        test -z "$(spack mirror list | grep github-actions-buildcache)"
         test "$(spack config get config | grep build_jobs)" = "  build_jobs: 3"
         # The action writes its own configuration to the site scope, not to config_path.
         test ! -e "$RUNNER_TEMP/spack-config/repos.yaml"
