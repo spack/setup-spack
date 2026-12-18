@@ -3,12 +3,14 @@
 Set up the [Spack package manager](https://github.com/spack/spack) with a default build cache to
 speed up your actions.
 
+This is `setup-spack@v3`, for Spack 1.0 to 1.2. For Spack 1.3 and later, use `setup-spack@v4`.
+
 ## Options
 
 | Name                  | Description                                      | Default                 |
 |-----------------------|--------------------------------------------------|-------------------------|
-| `spack_ref`           | Version of Spack tool                            | `"develop"`             |
-| `packages_ref`        | Version of Spack packages                        | `"develop"`             |
+| `spack_ref`           | Version of Spack tool                            | `"releases/v1.2"`       |
+| `packages_ref`        | Version of Spack packages                        | `"v2026.10.1"`          |
 | `buildcache`          | Enable the GitHub Action build cache             | `true`                  |
 | `color`               | Force color output                               | `true`                  |
 | `spack_path`          | Path to install Spack to                         | `"spack"`               |
@@ -26,11 +28,6 @@ Notice that `spack_ref` and `packages_ref` are independently versioned. The Spac
 Spack's `bin` directory is added to `PATH` and `SPACK_ROOT` is set for all subsequent steps.
 User and system configuration (`~/.spack`, `/etc/spack`) are ignored unless `config_path` is
 set; the action writes its own configuration to the site scope inside the Spack checkout.
-
-Starting with Spack 1.3 (currently `develop`), installations, environments and caches default to
-XDG locations in the home directory (e.g. `~/.local/share/spack/installs`) instead of `opt/spack`
-and `var/spack` inside the Spack checkout. Keep this in mind when caching installations with
-`actions/cache`, or set `config:install_tree:root` explicitly.
 
 ## Example: basic setup
 
@@ -50,6 +47,10 @@ When `buildcache: true` is set, binaries from https://github.com/spack/github-ac
 are used. For available software, [see here](https://github.com/spack/github-actions-buildcache/blob/main/spack.yaml).
 These binaries are built on `ubuntu-22.04` for `target=x86_64_v3` and on `ubuntu-22.04-arm` for
 `target=armv8.2a`. Other runners (e.g. macOS) build from source.
+
+The build cache is built with Spack 1.3 or later, whose index Spack 1.2 and earlier cannot read:
+Spack prints a warning and builds from source instead. Use `setup-spack@v4` with Spack 1.3 or
+later to install from it.
 
 ## Example: specific versions
 

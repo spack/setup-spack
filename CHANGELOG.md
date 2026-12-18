@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.1.1
+
+- Default to Spack `releases/v1.2` and packages `v2026.10.1`: the v3 series supports Spack 1.0 to
+  1.2. Use v4 for Spack 1.3 and later.
+- The default build cache is now built with Spack 1.3 or later, which Spack 1.2 and earlier cannot
+  read; Spack warns and builds from source.
+
 ## v3.1.0
 
 - Added `config_path` input to use a directory of Spack configuration files as the user scope
