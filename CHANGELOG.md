@@ -1,6 +1,6 @@
 # Changelog
 
-## v3.1.0 (unreleased)
+## v3.1.0
 
 - Added `config_path` input to use a directory of Spack configuration files as the user scope
   (sets `SPACK_CONFIG_HOME` and `SPACK_USER_CONFIG_PATH`)
