@@ -48,8 +48,8 @@ jobs:
 
 When `buildcache: true` is set, binaries from https://github.com/spack/github-actions-buildcache
 are used. For available software, [see here](https://github.com/spack/github-actions-buildcache/blob/main/spack.yaml).
-These binaries are built on `ubuntu-22.04` for `x86_64_v3`, so other runners will build from
-source.
+These binaries are built on `ubuntu-22.04` for `target=x86_64_v3` and on `ubuntu-22.04-arm` for
+`target=armv8.2a`. Other runners (e.g. macOS) build from source.
 
 ## Example: specific versions
 
