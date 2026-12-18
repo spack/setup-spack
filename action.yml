@@ -1,18 +1,18 @@
 name: "Setup Spack"
 author: "haampie"
-description: "Set up Spack v1.x with separate core and packages repositories, configurable build cache, and shell integration"
+description: "Set up Spack v1.0 to v1.2 with separate core and packages repositories, configurable build cache, and shell integration"
 branding:
   icon: "package"
   color: "blue"
 inputs:
   spack_ref:
-    description: "Version of Spack (git ref: develop, releases/v1.1, ...)"
+    description: "Version of Spack (git ref: releases/v1.2, releases/v1.1, ...)"
     required: false
-    default: develop
+    default: releases/v1.2
   packages_ref:
-    description: "Version of Spack packages (git ref: develop, releases/v1.1, ...)"
+    description: "Version of Spack packages (git ref: v2026.10.1, releases/v2026.10, ...)"
     required: false
-    default: develop
+    default: v2026.10.1
   buildcache:
     description: "Enable the GitHub Action build cache"
     required: false
