@@ -37,56 +37,71 @@ inputs:
     description: "Path to install Spack packages repository"
     required: false
     default: "spack-packages"
+  config_path:
+    description: "Directory with Spack configuration files (config.yaml, packages.yaml, ...) used as the user configuration scope. When empty, user and system configuration are disabled"
+    required: false
+    default: ""
 runs:
   using: "composite"
   steps:
   - name: Checkout Spack
-    uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     with:
       repository: ${{ inputs.spack_repository }}
       path: ${{ inputs.spack_path }}
       ref: ${{ inputs.spack_ref }}
+      persist-credentials: false
 
   - name: Checkout Spack packages
-    uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     with:
       repository: ${{ inputs.packages_repository }}
       path: ${{ inputs.packages_path }}
       ref: ${{ inputs.packages_ref }}
+      persist-credentials: false
 
   - name: Spack environment variables
-    run: |
-      echo "$(realpath "${{ inputs.spack_path }}/bin")" >> "$GITHUB_PATH"
-      [ "${{ inputs.color }}" = "true" ] && echo "SPACK_COLOR=always" >> "$GITHUB_ENV"
-      echo "SPACK_DISABLE_LOCAL_CONFIG=1" >> "$GITHUB_ENV"
+    # Exporting Spack's bin directory and environment variables is the purpose of this step.
+    run: | # zizmor: ignore[github-env]
+      spack_root="$(realpath "$SPACK_PATH")"
+      echo "$spack_root/bin" >> "$GITHUB_PATH"
+      echo "SPACK_ROOT=$spack_root" >> "$GITHUB_ENV"
+      if [ "$COLOR" = "true" ]; then
+        echo "SPACK_COLOR=always" >> "$GITHUB_ENV"
+      fi
+      if [ -n "$CONFIG_PATH" ]; then
+        if [ ! -d "$CONFIG_PATH" ]; then
+          echo "::error::config_path '$CONFIG_PATH' is not a directory"
+          exit 1
+        fi
+        config_path="$(realpath "$CONFIG_PATH")"
+        # SPACK_CONFIG_HOME for Spack >= 1.3, SPACK_USER_CONFIG_PATH for older versions.
+        echo "SPACK_CONFIG_HOME=$config_path" >> "$GITHUB_ENV"
+        echo "SPACK_USER_CONFIG_PATH=$config_path" >> "$GITHUB_ENV"
+      else
+        echo "SPACK_DISABLE_LOCAL_CONFIG=1" >> "$GITHUB_ENV"
+      fi
     shell: sh
+    env:
+      SPACK_PATH: ${{ inputs.spack_path }}
+      COLOR: ${{ inputs.color }}
+      CONFIG_PATH: ${{ inputs.config_path }}
 
   - name: Spack configuration
+    # Use the site scope explicitly, so that a user scope from config_path takes precedence
+    # and is never written to.
     run: |
-      if [ "${{ inputs.buildcache }}" = "true" ]; then
-        spack mirror add --unsigned github-actions-buildcache oci://ghcr.io/spack/github-actions-buildcache
+      if [ "$BUILDCACHE" = "true" ]; then
+        spack mirror add --scope site --unsigned github-actions-buildcache oci://ghcr.io/spack/github-actions-buildcache
       fi
-      # Configure separate packages repository
-      spack repo set --destination "$(realpath "${{ inputs.packages_path }}")" builtin
+      spack repo set --scope site --destination "$(realpath "$PACKAGES_PATH")" builtin
     shell: sh
+    env:
+      BUILDCACHE: ${{ inputs.buildcache }}
+      PACKAGES_PATH: ${{ inputs.packages_path }}
 
-  - name: Create Spack bash shell
+  - name: Install spack-bash and spack-sh shells
     run: |
-      cat > "${{ inputs.spack_path }}/bin/spack-bash" <<'EOF'
-      #!/bin/bash
-      set -e -o pipefail
-      SPACK_ROOT="$(realpath "${{ inputs.spack_path }}")" . "$(realpath "${{ inputs.spack_path }}")/share/spack/setup-env.sh"
-      . "$1"
-      EOF
-      chmod +x "${{ inputs.spack_path }}/bin/spack-bash"
-    shell: sh
-
-  - name: Create Spack sh shell
-    run: |
-      cat > "${{ inputs.spack_path }}/bin/spack-sh" <<'EOF'
-      #!/bin/sh -e
-      SPACK_ROOT="$(realpath "${{ inputs.spack_path }}")" . "$(realpath "${{ inputs.spack_path }}")/share/spack/setup-env.sh"
-      . "$1"
-      EOF
-      chmod +x "${{ inputs.spack_path }}/bin/spack-sh"
+      cp "$GITHUB_ACTION_PATH/scripts/spack-bash" "$GITHUB_ACTION_PATH/scripts/spack-sh" "$SPACK_ROOT/bin/"
+      chmod +x "$SPACK_ROOT/bin/spack-bash" "$SPACK_ROOT/bin/spack-sh"
     shell: sh
