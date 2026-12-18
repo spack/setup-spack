@@ -2,7 +2,7 @@ name: Development
 
 on:
   push:
-    branches: ['main', 'release/*']
+    branches: ['main', 'releases/**']
   pull_request:
   schedule:
   # Weekly, to catch breakage from changes in Spack develop and the build cache.
